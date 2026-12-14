@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Matchup</title>
+<meta name="theme-color" content="#151515">
+<meta name="description" content="Pauper sideboard guide: pick your deck and your opponent to see what comes in and what goes out.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Matchup">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<style>
+@font-face{font-family:Lino;src:url(fonts/Artesana-Lino-Regular.otf) format('opentype');font-display:swap}
+@font-face{font-family:ArtSans;src:url(fonts/Artesana-Sans-Regular.otf) format('opentype');font-display:swap}
+:root{color-scheme:dark;--mat:#151515;--ink:#f1e8d6;--mute:#b6a88f;--gold:#d8b46a;--parch:#efe3c6;--parch2:#e3d3ad;--txt:#21170f;--in:#2f6b2c;--out:#9b2a1f}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--mat);background-image:radial-gradient(ellipse 80% 60% at 50% 0%,#2a2a2a 0%,transparent 70%),radial-gradient(ellipse 70% 50% at 100% 100%,#1d1d1d 0%,transparent 70%),repeating-linear-gradient(45deg,rgba(255,255,255,.012) 0 2px,transparent 2px 6px);background-attachment:fixed;color:var(--ink);font:18px/1.45 ArtSans,"Crimson Text",Georgia,serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3,.deck .bar b{font-synthesis:none;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:Lino,Cinzel,Georgia,serif;line-height:1.05;margin:0;letter-spacing:.01em}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.wrap{max-width:1180px;margin:0 auto;padding:clamp(20px,4vw,48px) max(16px,4vw) 64px}
+.pip{display:inline-block;width:28px;height:28px;flex:none;vertical-align:middle}
+.pip+.pip{margin-inline-start:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><radialGradient id="sel-edge" cx=".5" cy="0" r="1" gradientTransform="translate(.5 0) scale(.55 .9) translate(-.5 0)"><stop offset="0" stop-color="#fff0c2"/><stop offset=".45" stop-color="#e9c97f"/><stop offset="1" stop-color="#c99a48"/></radialGradient></defs></svg>
+<div class="wrap">
+
+<style>
+header{text-align:center;margin-bottom:28px}
+header h1{font-family:Lino,Cinzel,serif;font-size:clamp(40px,7vw,64px);font-weight:400;color:var(--gold)}
+header p{margin:10px auto 0;color:var(--mute);max-width:56ch;font-size:18px}
+.rule{display:flex;align-items:center;gap:14px;color:var(--gold);font-family:Lino,Cinzel,serif;font-size:15px;font-weight:700;margin:0 0 14px}
+.rule::before,.rule::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(216,180,106,.6),transparent)}
+.decks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px;margin-bottom:30px}
+.deck{padding:0;overflow:hidden;display:flex;flex-direction:column;border-radius:14px;border:0;background:linear-gradient(#33271c,#1e1610);border:1px solid #5a4630;box-shadow:0 6px 18px rgba(0,0,0,.55);text-align:start;transition:transform .15s,box-shadow .15s}
+.deck:hover{transform:translateY(-2px)}
+.deck[aria-pressed=true]{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold),0 0 28px rgba(216,180,106,.4)}
+.deck .bar{flex:1;display:flex;align-items:center;justify-content:space-between;gap:8px;color:#fff;padding:12px 14px}
+.deck .bar b{font-family:Lino,Cinzel,serif;font-size:25px;font-weight:400;line-height:1.1;letter-spacing:.02em}
+.deck .type{background:linear-gradient(#e9dcbc,#d4c194);color:var(--txt);padding:7px 14px;font-size:15px;border-top:1px solid #5a4630}
+.opps{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.opp{min-height:44px;padding:6px 14px;border-radius:8px;border:1px solid #5a4630;background:linear-gradient(#2b2118,#1c150f);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 2px 6px rgba(0,0,0,.5);font-size:17px;display:flex;align-items:center;gap:8px}
+.opp span{font-size:14px;color:var(--mute)}
+.deck[aria-pressed=false],.opp[aria-pressed=false]{filter:brightness(.62) saturate(.8);transition:filter .15s,transform .15s}
+.deck[aria-pressed=false]:hover,.opp[aria-pressed=false]:hover{filter:brightness(.85)}
+.opp[aria-pressed=true]{background:linear-gradient(#4a3826,#33261a);color:#fff;border:2px solid var(--gold);box-shadow:0 0 16px rgba(216,180,106,.4)}
+.opp[aria-pressed=true] span{color:var(--gold)}
+.src{font-size:15px;color:var(--mute);font-style:italic;margin:0 0 30px}
+</style>
+<header>
+  <h1>MATCHUP</h1>
+  <p>Pauper · choose your deck and your opponent to<br>see what comes in and what goes out</p>
+</header>
+<p class="rule">Your deck</p>
+<div class="decks" id="decks"></div>
+<p class="rule">Opponent</p>
+<div class="sel"><select id="opp-sel" aria-label="Opponent deck"></select></div>
+<p class="src">Meta share from MTGGoldfish, MTGO events over the last 30 days, mid-December 2026. Affinity and Control combine the Grixis/Esper and Dimir/Grixis versions.</p>
+
+<style>
+.card{padding:12px;border-radius:22px;background:linear-gradient(#33271c,#1e1610);border:1px solid #5a4630;box-shadow:0 18px 50px rgba(0,0,0,.7);position:relative}
+.card .bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;color:#fff;padding:8px 10px 4px}
+.card .bar h2{font-family:Lino,Cinzel,serif;font-size:clamp(26px,3.8vw,36px);font-weight:400;letter-spacing:.02em}
+.card .bar h2 em{font-style:normal;font-weight:400;color:var(--gold);font-size:.8em}
+.card .bar h2{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:14px;width:100%;line-height:1.1}
+.card .bar h2 .me{display:flex;align-items:center;gap:10px;justify-self:start;text-align:left}
+.card .bar h2 .mp{display:flex;flex:none}
+.card .bar h2 .foe{display:flex;align-items:center;gap:10px;justify-self:end;text-align:right}
+.card .type{margin:8px 4px 0;background:linear-gradient(#ebdfc2,#cfbb8c);color:var(--txt);border-radius:8px;padding:5px 14px;border:2px solid #4d3f26;font-size:17px;display:flex;justify-content:space-between;gap:10px}
+.box{margin:8px 4px 0;background:linear-gradient(var(--parch),var(--parch2));color:var(--txt);border-radius:6px;padding:clamp(14px,2.5vw,22px);border:2px solid #4d3f26;box-shadow:inset 0 0 30px rgba(120,90,40,.25)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:10px 28px}
+.col h3{font-size:18px;font-weight:700;display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid rgba(60,40,20,.35);padding-bottom:4px;margin-bottom:4px}
+.col h3 span{font-family:ArtSans,"Crimson Text",serif;font-size:16px;font-weight:600;color:#6d5a3a}
+.col.in h3{color:var(--in)}.col.out h3{color:var(--out)}
+.col ul{list-style:none;margin:0;padding:0}
+.col li{display:flex;gap:10px;padding:4px 0;font-size:18px}
+.col li b{min-width:1.8em;font-weight:700}
+.col.in li b{color:var(--in)}.col.out li b{color:var(--out)}
+.empty{color:#6d5a3a;font-style:italic;margin:4px 0}
+.flavor{margin:16px 0 0;padding-top:12px;border-top:1px solid rgba(60,40,20,.3);font-style:italic;font-size:18px;max-width:75ch}
+.ok{margin:10px 0 0;font-size:15px;color:#5a4a30}.ok.bad{color:var(--out);font-weight:700}
+.foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin:10px 4px 0}
+.wl{display:flex;flex-wrap:wrap;gap:8px}
+.wl button{min-height:44px;padding:4px 14px;border-radius:8px;border:1px solid rgba(255,255,255,.28);background:rgba(0,0,0,.28);color:#fff;font-family:Lino,Cinzel,serif;font-weight:700;font-size:15px}
+.wl button:hover{background:rgba(0,0,0,.42)}
+.wl .w{color:#a6dd98}.wl .l{color:#ffa596}
+.pt{min-width:96px;text-align:center;background:rgba(0,0,0,.35);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:10px;padding:4px 14px;font-family:Lino,Cinzel,serif;font-weight:800;font-size:26px}
+.pt small{display:block;font-family:ArtSans,"Crimson Text",serif;font-weight:600;font-size:13px;color:rgba(255,255,255,.7);margin-top:-2px}
+details{margin:22px 0 0;background:linear-gradient(#2b2118,#1c150f);border:1px solid #5a4630;border-radius:12px;padding:12px 18px}
+summary{cursor:pointer;font-family:Lino,Cinzel,serif;font-weight:400;font-synthesis:none;font-size:26px;color:#fff;min-height:40px;display:flex;align-items:center}
+.final{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:0 24px;margin:10px 0 14px;font-size:17px}
+.final .ch{color:#9bd08d;font-weight:600}
+.copy{min-height:44px;padding:6px 18px;border-radius:8px;border:1px solid var(--gold);background:rgba(0,0,0,.3);color:var(--gold);font-family:Lino,Cinzel,serif;font-weight:700}
+.hint{margin:16px 0 0;font-size:15px;color:var(--mute);font-style:italic;text-align:center}
+</style>
+<section id="res" aria-live="polite"></section>
+<p class="hint">These plans are starting suggestions for your local meta; adjust them as you play.</p>
+
+</div>
+<style>
+.wrap{max-width:560px;padding:16px max(14px,env(safe-area-inset-right,0px)) calc(32px + env(safe-area-inset-bottom,0px)) max(14px,env(safe-area-inset-left,0px))}
+header{margin-bottom:18px}
+header h1{font-size:clamp(54px,17vw,68px)}
+header p{font-size:16px;text-align:center;white-space:nowrap}
+@media (max-width:360px){header p{font-size:14px}}
+.rule{font-size:14px;margin-bottom:10px}
+.decks{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:22px}
+.deck .bar{flex-wrap:wrap;align-items:flex-start;padding:10px 10px 12px;gap:6px}
+.deck .bar b{font-size:clamp(17px,5.6vw,23px)}
+.deck .type{font-size:13px;padding:6px 10px;line-height:1.25}
+.pip{width:24px;height:24px}
+.opps{position:relative;flex-wrap:nowrap;overflow-x:auto;scroll-snap-type:x proximity;margin:0 -14px 8px;padding:4px 14px 10px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.opps::-webkit-scrollbar{display:none}
+.opp{flex:none;scroll-snap-align:start;min-height:48px;font-size:17px}
+.src{font-size:13px;margin-bottom:22px}
+.sel{position:relative;margin-bottom:10px}
+.sel select{appearance:none;-webkit-appearance:none;width:100%;min-height:54px;padding:10px 48px 10px 16px;border-radius:12px;border:2px solid var(--gold);background:linear-gradient(#3a2c1f,#241a12);color:#fff;font:18px/1.2 ArtSans,"Crimson Text",Georgia,serif;cursor:pointer}
+.sel select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.sel::after{content:"";position:absolute;right:18px;top:50%;width:10px;height:10px;border-right:2px solid var(--gold);border-bottom:2px solid var(--gold);transform:translateY(-70%) rotate(45deg);pointer-events:none}
+.sel option{background:#241a12;color:#fff}
+.card{padding:8px;border-radius:16px;scroll-margin-top:12px}
+.card .bar{padding:6px 6px 2px}
+.card .bar h2{font-size:23px}
+.card .bar h2{grid-template-columns:minmax(min-content,1fr) auto minmax(0,1fr);gap:10px}
+.card .bar h2 .me,.card .bar h2 .foe{flex-direction:column;gap:4px}
+
+.card .bar h2 .me{align-items:flex-start}.card .bar h2 .foe{align-items:flex-end}
+.card .bar h2 .me .mp{order:-1;align-self:flex-end}.card .bar h2 .foe .mp{align-self:flex-start}
+.card .bar h2 .mp .pip{width:22px;height:22px}
+.card .type{font-size:15px;flex-wrap:wrap;margin:6px 0 0;padding:5px 12px}
+.box{margin:6px 0 0;padding:14px}
+.cols{grid-template-columns:minmax(0,1fr);gap:14px}
+.col li{font-size:18px;padding:5px 0}
+.flavor{font-size:17px}
+.foot{margin:8px 0 0;gap:8px;flex-wrap:nowrap;align-items:stretch}
+.wl{flex:1;display:grid;grid-template-columns:1fr 1fr auto;gap:6px}
+.wl button{min-height:52px;padding:4px 8px;font-size:15px}
+.pt{min-width:78px;font-size:22px;padding:6px 10px;display:flex;flex-direction:column;justify-content:center}
+.pt small{font-size:11px}
+details{padding:10px 14px}
+summary{font-size:23px;min-height:48px}
+.final{grid-template-columns:minmax(0,1fr);font-size:17px}
+.copy{width:100%;min-height:50px}
+.hint{text-align:start;font-size:14px}
+</style>
+<style>
+.deck{position:relative;display:grid;grid-template-rows:1fr 1fr;text-align:center}
+.deck .bar{justify-content:center;align-items:center;text-align:center;padding:16px 12px 24px}
+.deck .bar b{text-align:center}
+.deck .type{display:flex;align-items:center;justify-content:center;text-align:center;padding:24px 12px 14px;border-top:1px solid #5a4630}
+.deck .mid{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;gap:4px;z-index:1;pointer-events:none}
+.deck .mid .pip{width:36px;height:36px;margin:0}
+</style>
+<style>
+.deck,.opp,.card,.card .type,.box,.wl button,.pt,details,.copy,.sel select{border-radius:4px}
+</style>
+<style>
+.deck .bar{padding:20px 12px}
+.deck .mid .pip{width:29px;height:29px}
+.deck .type{padding:20px 12px 14px;font-size:15px}
+</style>
+<style>
+.deck{border:0!important;border-radius:0!important;box-shadow:0 6px 18px rgba(0,0,0,.45)!important;-webkit-mask:radial-gradient(circle at top left,#0000 10px,#000 10.6px) top left/51% 51% no-repeat,radial-gradient(circle at top right,#0000 10px,#000 10.6px) top right/51% 51% no-repeat,radial-gradient(circle at bottom left,#0000 10px,#000 10.6px) bottom left/51% 51% no-repeat,radial-gradient(circle at bottom right,#0000 10px,#000 10.6px) bottom right/51% 51% no-repeat;mask:radial-gradient(circle at top left,#0000 10px,#000 10.6px) top left/51% 51% no-repeat,radial-gradient(circle at top right,#0000 10px,#000 10.6px) top right/51% 51% no-repeat,radial-gradient(circle at bottom left,#0000 10px,#000 10.6px) bottom left/51% 51% no-repeat,radial-gradient(circle at bottom right,#0000 10px,#000 10.6px) bottom right/51% 51% no-repeat}
+.deck .frame{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+.deck .frame path{fill:none;stroke:#5a4630;stroke-width:1.5}
+.deck[aria-pressed=true] .frame path{stroke:url(#sel-edge);stroke-width:2.5}
+.deck:focus-visible{outline:none}.deck:focus-visible .frame path{stroke:#fff;stroke-width:2.5}
+.deck .mid{z-index:3}
+</style>
+<style>
+.dw{display:grid;min-width:0;filter:drop-shadow(0 6px 12px rgba(0,0,0,.45));transition:filter .2s}
+.deck .bar{position:relative}.deck .bar b{position:relative}
+.deck .bar::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 60% 95% at 50% 100%,rgba(216,180,106,.34),transparent 72%);opacity:0;transition:opacity .2s;pointer-events:none}
+.deck:hover .bar::before{opacity:.55}
+.deck[aria-pressed=true] .bar::before{opacity:1}
+.deck{box-shadow:none!important}
+</style>
+<style>
+header h1{letter-spacing:.03em;background:radial-gradient(ellipse 55% 90% at 50% 100%,#fff0c2 0%,#e9c97f 45%,#c99a48 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 -1.5px 0 rgba(255,242,205,.75)) drop-shadow(0 2.5px 0 rgba(78,50,16,1))}
+.deck .bar canvas.wisp{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:block}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:url(bg.jpg) center/cover no-repeat;opacity:.07;pointer-events:none}
+.card.mu{background:none;border:0;box-shadow:none;padding:0}
+.mhead{display:grid;grid-template-columns:1fr auto 1fr;align-items:stretch;gap:clamp(12px,3vw,40px);padding:0 clamp(18px,4vw,48px);margin:0 0 -16px;position:relative;z-index:0;font-weight:400}
+.mt{position:relative;display:flex;align-items:center;justify-content:center;text-align:center;min-width:0;min-height:clamp(70px,8vw,86px);padding:14px 16px 30px;background:linear-gradient(#33271c,#1e1610);color:#fff;-webkit-mask:radial-gradient(circle at top left,#0000 10px,#000 10.6px) top left/51% 51% no-repeat,radial-gradient(circle at top right,#0000 10px,#000 10.6px) top right/51% 51% no-repeat,radial-gradient(circle at bottom left,#0000 10px,#000 10.6px) bottom left/51% 51% no-repeat,radial-gradient(circle at bottom right,#0000 10px,#000 10.6px) bottom right/51% 51% no-repeat;mask:radial-gradient(circle at top left,#0000 10px,#000 10.6px) top left/51% 51% no-repeat,radial-gradient(circle at top right,#0000 10px,#000 10.6px) top right/51% 51% no-repeat,radial-gradient(circle at bottom left,#0000 10px,#000 10.6px) bottom left/51% 51% no-repeat,radial-gradient(circle at bottom right,#0000 10px,#000 10.6px) bottom right/51% 51% no-repeat}
+.mt::before{content:"";position:absolute;inset:0 0 16px;background:radial-gradient(ellipse 60% 95% at 50% 100%,rgba(216,180,106,.34),transparent 72%);pointer-events:none}
+.mt canvas.wisp{position:absolute;inset:0 0 16px;width:100%;height:calc(100% - 16px);pointer-events:none;display:block}
+.mt b{position:relative;font-family:Lino,Cinzel,serif;font-size:clamp(22px,2.6vw,30px);font-weight:400;line-height:1.1;letter-spacing:.02em}
+.mt .frame{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+.mt .frame path{fill:none;stroke:url(#sel-edge);stroke-width:2.5}
+.mhead em{align-self:center;margin-bottom:16px;font-family:Lino,Cinzel,serif;font-style:normal;font-size:clamp(24px,3vw,34px);color:var(--gold);letter-spacing:.04em}
+.mu .box{position:relative;z-index:1;margin:0;box-shadow:inset 0 0 30px rgba(120,90,40,.25),0 18px 50px rgba(0,0,0,.6)}
+.mhead{gap:8px;padding:0 10px}
+.mt{min-height:64px;padding:10px 8px 26px}
+.mt b{font-size:clamp(16px,5vw,21px)}
+.mhead em{font-size:20px}
+.decks{grid-auto-rows:1fr}
+.deck .bar b{white-space:nowrap;font-size:var(--dn,19px)}
+html{-webkit-text-size-adjust:100%;background:#151515}
+body{overscroll-behavior-y:none;-webkit-tap-highlight-color:transparent}
+.wrap{padding-top:calc(16px + env(safe-area-inset-top,0px))}
+</style>
+<script>
+{
+const DECKS={
+ mbs:{name:'The Big Ötök',sub:'Sacrifice aristocrats',c:'#3a3640',pips:['#2f2b33'],
+  main:[[4,'Carrion Feeder'],[4,'Bloodthrone Vampire'],[4,'Nezumi Linkbreaker'],[4,'Nested Shambler'],[4,'Infestation Sage'],[4,'Mortician Beetle'],[2,'Mesmeric Fiend'],[2,'Accursed Marauder'],[4,'Supernatural Stamina'],[4,'Corrupted Conviction'],[2,'Cut Down'],[2,'Rite of Consumption'],[2,'Unearth'],[2,'Tragic Slip'],[16,'Swamp']],
+  side:[[2,'Snuff Out'],[2,'Spinning Darkness'],[3,'Duress'],[2,"Tormod's Crypt"],[2,'Nihil Spellbomb'],[2,'Vampiric Link'],[2,'Tragic Slip']]},
+ ohf:{name:'Cauldromancer',sub:'Food and Cauldron Familiar',c:'#9a8a5a',pips:['#efe6c8','#2f2b33'],
+  main:[[4,'Unflinching Hortimancer'],[4,'Cauldron Familiar'],[3,'Lunarch Veteran'],[2,'Breathless Knight'],[2,'Unearth'],[3,'Cast Down'],[2,"Chainer's Edict"],[2,"Eviscerator's Insight"],[3,'Fanatical Offering'],[3,"Reckoner's Bargain"],[2,'Campfire'],[4,'Carrot Cake'],[4,'Lembas'],[4,'Nutrient Block'],[2,'Bojuka Bog'],[2,'Fisk Tower'],[1,'Kabira Crossroads'],[3,'Orzhov Basilica'],[4,'Scoured Barrens'],[2,'Plains'],[4,'Swamp']],
+  side:[[4,'Revoke Existence'],[2,'Nihil Spellbomb'],[3,'Duress'],[2,'Pestilence'],[2,'Cast Down'],[1,'Crypt Rats'],[1,'Vendetta']]},
+ ga:{name:'Angry Goblinoids',sub:'Mono-red goblins',c:'#d0452c',pips:['#e0573b'],
+  main:[[4,'Goblin Bushwhacker'],[3,'Goblin Blast-Runner'],[4,'Voldaren Epicure'],[4,'Goblin Cohort'],[4,'Goblin Tomb Raider'],[3,'Mogg Conscripts'],[2,'Mogg Raider'],[2,'Goblin Sledder'],[1,'Skirk Prospector'],[4,'Lightning Bolt'],[4,'Goblin Grenade'],[4,'Highway Robbery'],[3,'Fireblast'],[4,'Great Furnace'],[14,'Mountain']],
+  side:[[4,'Cast into the Fire'],[3,'Red Elemental Blast'],[3,'Gorilla Shaman'],[3,"Tormod's Crypt"],[2,'End the Festivities']]},
+ mgs:{name:'So Much Slime',sub:'Slime Against Humanity',c:'#3d8b4a',pips:['#4c9e57'],
+  main:[[22,'Slime Against Humanity'],[4,'Town Greeter'],[3,'Satyr Wayfinder'],[2,'Patient Naturalist'],[2,'Llanowar Elves'],[4,'Malevolent Rumble'],[4,'Ram Through'],[1,'Thirsting Roots'],[3,"Adventurer's Inn"],[4,'Hidden Grotto'],[11,'Forest']],
+  side:[[4,'Gut Shot'],[3,'Relic of Progenitus'],[1,'Naturalize'],[3,"Tamiyo's Safekeeping"],[4,'Vines of Vastwood']]}
+};
+const OPPS=[
+ ['madness','Mono Red Madness',11.4],['faeries','Dimir Faeries',10.0],['terror','Blue Terror',8.0],['spy','Spy Combo',5.6],['rally','Mono Red Rally',5.0],['tron','Tron',4.8],['elves','Elves',4.4],['affinity','Affinity',7.5],['moxite','Boros Moxite',4.2],['storm','Ruby Storm',3.3],['bogles','Bogles',3.2],['control','Dimir / Grixis Control',3.8],['familiars','Familiars (Flicker)',1.8],['gates','Snacker Gates',1.5]
+];
+/* PLANS:start */
+const P={
+mbs:{
+ madness:{i:[[2,'Spinning Darkness'],[2,'Vampiric Link'],[2,'Tragic Slip']],o:[[2,'Mesmeric Fiend'],[2,'Unearth'],[2,'Corrupted Conviction']],n:'Cheap answers and life gain matter here. Skip Snuff Out: paying 4 life against burn is too costly. Keep Accursed Marauder, its edict handles single threats well.'},
+ rally:{i:[[2,'Vampiric Link'],[2,'Spinning Darkness']],o:[[2,'Mesmeric Fiend'],[2,'Unearth']],n:'They go wide and pump the whole team in one turn. Keep blockers that leave tokens (Nested Shambler, Infestation Sage) and gain life with Vampiric Link instead of trading one-for-one.'},
+ faeries:{i:[[2,'Tragic Slip'],[2,'Spinning Darkness']],o:[[2,'Rite of Consumption'],[2,'Unearth']],n:'Instant-speed removal for 1/1 flyers, and Infestation Sage blocks faeries. Creatures that leave value when they die outgrind their removal and counterspells.'},
+ terror:{i:[[2,'Snuff Out'],[2,'Tragic Slip'],[2,'Duress']],o:[[2,'Rite of Consumption'],[2,'Cut Down'],[2,'Unearth']],n:'The main threat is Tolarian Terror, a 5/5 with ward 2 that Cut Down can\'t kill. Answer it with Snuff Out, morbid Tragic Slip (remember ward) and Accursed Marauder\'s edict. Duress takes counterspells.'},
+ spy:{i:[[2,"Tormod's Crypt"],[2,'Nihil Spellbomb'],[3,'Duress']],o:[[2,'Cut Down'],[2,'Tragic Slip'],[2,'Rite of Consumption'],[1,'Unearth']],n:'Graveyard combo. Keep Crypt or Spellbomb ready and crack it in response to Dread Return. Duress and Mesmeric Fiend before their combo turn.'},
+ tron:{i:[[3,'Duress'],[2,'Nihil Spellbomb']],o:[[2,'Tragic Slip'],[2,'Accursed Marauder'],[1,'Cut Down']],n:'Pressure them before Tron comes together. Duress takes Ghostly Flicker and Moment\'s Peace, Spellbomb stops the Moment\'s Peace flashback. Keep Rite of Consumption: direct damage goes through fogs.'},
+ elves:{i:[[2,'Tragic Slip'],[2,'Spinning Darkness']],o:[[2,'Rite of Consumption'],[2,'Unearth']],n:'Kill mana elves early, before they ramp into Lead the Stampede and huge turns.'},
+ affinity:{i:[[2,'Snuff Out'],[2,'Spinning Darkness'],[2,'Tragic Slip']],o:[[2,'Mesmeric Fiend'],[2,'Rite of Consumption'],[2,'Unearth']],n:'Their creatures are colorless, so Snuff Out and Spinning Darkness work on them. Remove Frogmite and Myr Enforcer right away and keep your life up against Galvanic Blast.'},
+ moxite:{i:[[2,'Vampiric Link'],[2,'Tragic Slip'],[2,'Spinning Darkness']],o:[[2,'Mesmeric Fiend'],[2,'Unearth'],[2,'Rite of Consumption']],n:'Boros aggro: cheap removal and life gain, the same anti-aggro plan as against Madness.'},
+ storm:{i:[[3,'Duress']],o:[[2,'Cut Down'],[1,'Tragic Slip']],n:'They have few creatures. Duress and Mesmeric Fiend take rituals and combo pieces; the rest is a race.'},
+ bogles:{i:[[3,'Duress']],o:[[2,'Cut Down'],[1,'Tragic Slip']],n:'Hexproof makes targeted removal useless. Your best card is Accursed Marauder\'s edict. Duress takes auras from their hand. Chainer\'s Edict in the sideboard would help a lot here.'},
+ control:{i:[[3,'Duress']],o:[[2,'Tragic Slip'],[1,'Cut Down']],n:'Small creatures that leave value when they die grind through their removal. Duress and Mesmeric Fiend against counterspells.'},
+ familiars:{i:[[3,'Duress'],[2,'Nihil Spellbomb']],o:[[2,'Tragic Slip'],[2,'Accursed Marauder'],[1,'Unearth']],n:'Ghostly Flicker loops with Mnemonic Wall. Duress on Flicker, Spellbomb on the graveyard. Pressure them early.'},
+ gates:{i:[[3,'Duress']],o:[[2,'Tragic Slip'],[1,'Cut Down']],n:'Slow ramp with big blockers. If they play Guardian of the Guildpact, only Accursed Marauder\'s edict handles it in mono-black.'}
+},
+ohf:{
+ madness:{i:[[2,'Cast Down'],[1,'Vendetta'],[2,'Pestilence']],o:[[2,"Eviscerator's Insight"],[2,'Unearth'],[1,"Reckoner's Bargain"]],n:'Food and Lunarch Veteran gain life, Pestilence clears their small creatures. Cauldron Familiar comes back from the graveyard, so Pestilence costs you almost nothing.'},
+ rally:{i:[[2,'Pestilence'],[1,'Crypt Rats'],[2,'Cast Down']],o:[[2,"Eviscerator's Insight"],[2,'Unearth'],[1,"Reckoner's Bargain"]],n:'Pestilence and Crypt Rats against wide boards. Bring your Familiars back with Food.'},
+ faeries:{i:[[2,'Pestilence'],[1,'Crypt Rats'],[1,'Vendetta']],o:[[2,'Unearth'],[2,"Eviscerator's Insight"]],n:'1/1 faeries die to one point of Pestilence damage. Their Snuff Out and counterspells do little against a Familiar that keeps coming back.'},
+ terror:{i:[[2,'Cast Down'],[3,'Duress'],[1,'Vendetta']],o:[[2,'Campfire'],[2,'Unearth'],[2,"Eviscerator's Insight"]],n:'Cast Down and Vendetta kill Tolarian Terror (remember ward 2), and Chainer\'s Edict is good too. Duress against counterspells.'},
+ spy:{i:[[2,'Nihil Spellbomb'],[3,'Duress']],o:[[2,'Campfire'],[2,'Unearth'],[1,"Eviscerator's Insight"]],n:'Bojuka Bog is already in the main: hold it for the turn they\'ve milled their deck. Spellbomb in response to Dread Return.'},
+ tron:{i:[[3,'Duress'],[2,'Nihil Spellbomb']],o:[[2,"Chainer's Edict"],[2,'Cast Down'],[1,'Campfire']],n:'They have few creatures. Duress on Flicker and Moment\'s Peace, Spellbomb against flashbacks. One Cast Down stays in for Stonehorn Dignitary.'},
+ elves:{i:[[2,'Pestilence'],[1,'Crypt Rats'],[2,'Cast Down']],o:[[2,"Eviscerator's Insight"],[2,'Unearth'],[1,"Reckoner's Bargain"]],n:'Sweep the elves with Pestilence and Crypt Rats before they get a huge turn.'},
+ affinity:{i:[[4,'Revoke Existence']],o:[[2,"Eviscerator's Insight"],[2,'Unearth']],n:'Revoke Existence exiles artifacts, including their artifact lands. Target whatever fuels affinity.'},
+ moxite:{i:[[4,'Revoke Existence']],o:[[2,"Eviscerator's Insight"],[2,'Unearth']],n:'Artifact Boros aggro: Revoke Existence on key artifacts, and Food keeps your life up.'},
+ storm:{i:[[3,'Duress'],[2,'Pestilence']],o:[[2,"Chainer's Edict"],[3,'Cast Down']],n:'Duress on rituals, Pestilence against the goblins from Empty the Warrens.'},
+ bogles:{i:[[4,'Revoke Existence'],[3,'Duress']],o:[[3,'Cast Down'],[2,"Eviscerator's Insight"],[2,'Unearth']],n:'Chainer\'s Edict is your best card in this matchup. Revoke Existence removes the auras (they don\'t have hexproof), and Duress takes them from hand.'},
+ control:{i:[[3,'Duress']],o:[[1,"Chainer's Edict"],[2,'Cast Down']],n:'Few targets for removal. Food and Familiar give you long-game value; Duress against counterspells.'},
+ familiars:{i:[[3,'Duress'],[2,'Nihil Spellbomb']],o:[[2,"Chainer's Edict"],[2,'Cast Down'],[1,'Campfire']],n:'Duress on Ghostly Flicker, Spellbomb and Bojuka Bog against Mnemonic Wall in the graveyard.'},
+ gates:{i:[[3,'Duress']],o:[[2,'Cast Down'],[1,'Campfire']],n:'If they play Guardian of the Guildpact, Chainer\'s Edict handles it because an edict doesn\'t target.'}
+},
+ga:{
+ madness:{i:[[2,'End the Festivities'],[2,'Cast into the Fire']],o:[[2,'Mogg Raider'],[1,'Skirk Prospector'],[1,'Goblin Sledder']],n:'Nearly a mirror. End the Festivities wipes their X/1s, and Cast into the Fire finishes off two at once.'},
+ rally:{i:[[2,'End the Festivities'],[2,'Cast into the Fire']],o:[[2,'Mogg Raider'],[1,'Skirk Prospector'],[1,'Goblin Sledder']],n:'Sweep the tokens before the Rally turn, or you won\'t win the race.'},
+ faeries:{i:[[3,'Red Elemental Blast'],[2,'End the Festivities']],o:[[2,'Mogg Raider'],[1,'Skirk Prospector'],[2,'Goblin Sledder']],n:'REB counters counterspells and kills blue faeries; End the Festivities clears 1/1 faeries.'},
+ terror:{i:[[3,'Red Elemental Blast']],o:[[2,'Mogg Raider'],[1,'Skirk Prospector']],n:'REB destroys Tolarian Terror and counters their spells. Pressure them before Terror lands.'},
+ spy:{i:[[3,"Tormod's Crypt"]],o:[[2,'Mogg Raider'],[1,'Skirk Prospector']],n:'Race them, and crack Tormod\'s Crypt in response to Dread Return.'},
+ tron:{i:[[3,"Tormod's Crypt"]],o:[[2,'Mogg Raider'],[1,'Skirk Prospector']],n:'Kill them before Tron comes together. Crypt cuts off the Moment\'s Peace flashback and loops.'},
+ elves:{i:[[2,'End the Festivities'],[2,'Cast into the Fire']],o:[[2,'Mogg Raider'],[1,'Skirk Prospector'],[1,'Goblin Sledder']],n:'X/1 mana elves die to End the Festivities. Kill them in the first turns.'},
+ affinity:{i:[[4,'Cast into the Fire'],[3,'Gorilla Shaman']],o:[[2,'Mogg Raider'],[1,'Skirk Prospector'],[2,'Goblin Sledder'],[2,'Highway Robbery']],n:'Cast into the Fire removes an artifact, and Gorilla Shaman eats artifact lands and cheap artifacts.'},
+ moxite:{i:[[4,'Cast into the Fire']],o:[[2,'Mogg Raider'],[1,'Skirk Prospector'],[1,'Goblin Sledder']],n:'Cast into the Fire hits an artifact and a small creature at once.'},
+ storm:{i:[[3,'Gorilla Shaman'],[2,'Cast into the Fire']],o:[[2,'Mogg Raider'],[1,'Skirk Prospector'],[2,'Goblin Sledder']],n:'Gorilla Shaman and Cast into the Fire hit their cost reducers like Ruby Medallion. Otherwise it\'s a race.'},
+ bogles:{i:[],o:[],n:'Almost nothing in the sideboard helps: auras aren\'t artifacts and hexproof stops targeting. Play as fast as you can and finish with burn to the face.'},
+ control:{i:[[3,'Red Elemental Blast']],o:[[2,'Mogg Raider'],[1,'Skirk Prospector']],n:'REB against counterspells and blue threats.'},
+ familiars:{i:[[3,'Red Elemental Blast'],[3,"Tormod's Crypt"]],o:[[2,'Mogg Raider'],[1,'Skirk Prospector'],[2,'Goblin Sledder'],[1,'Highway Robbery']],n:'REB on Ghostly Flicker and blue creatures, Crypt against Mnemonic Wall. Pressure them early.'},
+ gates:{i:[],o:[],n:'Usually no changes, just race. If their deck plays blue, bring in 3 Red Elemental Blast for 2 Mogg Raider and 1 Skirk Prospector.'}
+},
+mgs:{
+ madness:{i:[[4,'Gut Shot']],o:[[2,'Llanowar Elves'],[1,'Thirsting Roots'],[1,'Patient Naturalist']],n:'Gut Shot kills their X/1s for free. Big Oozes hold the ground while burn aims at them.'},
+ rally:{i:[[4,'Gut Shot']],o:[[2,'Llanowar Elves'],[1,'Thirsting Roots'],[1,'Patient Naturalist']],n:'Gut Shot the token makers; big Oozes block.'},
+ faeries:{i:[[4,'Gut Shot'],[2,'Vines of Vastwood']],o:[[2,'Llanowar Elves'],[1,'Thirsting Roots'],[2,'Patient Naturalist'],[1,'Town Greeter']],n:'Gut Shot kills 1/1 faeries, and Vines saves an Ooze from their removal. Ram Through kills flyers.'},
+ terror:{i:[[4,'Vines of Vastwood']],o:[[2,'Llanowar Elves'],[1,'Thirsting Roots'],[1,'Patient Naturalist']],n:'Vines protects against bounce and removal. Ram Through with a big Ooze kills Tolarian Terror.'},
+ spy:{i:[[3,'Relic of Progenitus']],o:[[2,'Llanowar Elves'],[1,'Thirsting Roots']],n:'Relic exiles your graveyard too, but Slime counts copies in exile as well, so it doesn\'t hurt you.'},
+ tron:{i:[[3,'Relic of Progenitus']],o:[[1,'Thirsting Roots'],[2,'Ram Through']],n:'Relic against flashbacks and loops. They have few creatures, so Ram Through is extra.'},
+ elves:{i:[[4,'Gut Shot']],o:[[2,'Llanowar Elves'],[1,'Thirsting Roots'],[1,'Patient Naturalist']],n:'Gut Shot the mana elves in the first turns.'},
+ affinity:{i:[[1,'Naturalize']],o:[[1,'Thirsting Roots']],n:'Ram Through is your removal. Naturalize on a key artifact.'},
+ moxite:{i:[[1,'Naturalize'],[2,'Gut Shot']],o:[[1,'Thirsting Roots'],[2,'Llanowar Elves']],n:'Naturalize on an artifact, Gut Shot on small attackers.'},
+ storm:{i:[],o:[],n:'No changes: just race, big Oozes finish fast.'},
+ bogles:{i:[[1,'Naturalize']],o:[[1,'Thirsting Roots']],n:'Naturalize removes an aura. Ram Through can\'t target hexproof, so race: Oozes grow faster than Bogles.'},
+ control:{i:[[4,'Vines of Vastwood'],[3,"Tamiyo's Safekeeping"]],o:[[2,'Llanowar Elves'],[1,'Thirsting Roots'],[2,'Patient Naturalist'],[2,'Ram Through']],n:'Protect your Oozes from removal. They have few creatures, so Ram Through can go.'},
+ familiars:{i:[[3,'Relic of Progenitus']],o:[[2,'Ram Through'],[1,'Thirsting Roots']],n:'Relic against Mnemonic Wall and Ghostly Flicker in the graveyard.'},
+ gates:{i:[],o:[],n:'No changes: make Oozes bigger than their blockers.'}
+}};
+/* PLANS:end */
+const LOOK={mbs:{f:'#4a423e',m:['B'],t:'Mono Black Sacrifice'},ohf:{f:'#b8954a',m:['W','B'],t:'Orzhov Hortimancer Familiar'},ga:{f:'#a8402a',m:['R'],t:'Mono Red Goblins'},mgs:{f:'#3e7440',m:['G'],t:'Mono Green Ooze'}};
+const MANA={W:'#f6f1d4',B:'#b3a8a1',R:'#ef9a74',G:'#9ccda5'};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let st={d:'mbs',o:'madness'},wl={};
+try{Object.assign(st,JSON.parse(localStorage.getItem('sbg-st')||'{}'));wl=JSON.parse(localStorage.getItem('sbg-wl')||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem('sbg-st',JSON.stringify(st));localStorage.setItem('sbg-wl',JSON.stringify(wl))}catch(e){}};
+const sum=a=>a.reduce((t,[n])=>t+n,0);
+const OCOL={madness:['R'],faeries:['U','B'],terror:['U'],spy:['B','G'],rally:['R'],tron:['U','G'],elves:['G'],affinity:['U','B','R'],moxite:['W','R'],storm:['R'],bogles:['W','G'],control:['U','B'],familiars:['W','U'],gates:['W','U','B','R','G']};
+const pips=m=>m.map(x=>`<img class="pip" src="mana/${x.toLowerCase()}.png" alt="" width="28" height="28">`).join('');
+function drawDecks(){
+ $('#decks').innerHTML=Object.entries(DECKS).map(([k,d])=>`<span class="dw"><button class="deck" id="deck-${k}" data-k="${k}" style="--f:${LOOK[k].f}" aria-pressed="${st.d===k}"><span class="bar"><canvas class="wisp" aria-hidden="true"></canvas><b>${esc(d.name)}</b></span><span class="mid">${pips(LOOK[k].m)}</span><span class="type">${esc(LOOK[k].t)}</span><svg class="frame" aria-hidden="true"><path class="o"/></svg></button></span>`).join('');
+ const s=$('#opp-sel');if(!s.options.length)s.innerHTML=OPPS.map(([k,n,p])=>`<option value="${k}">${esc(n)} — ${p.toFixed(1)}%</option>`).join('');s.value=st.o;
+}
+function finalList(d,pl){
+ const m=new Map(d.main.map(([n,c])=>[c,n])),ch=new Set();
+ pl.o.forEach(([n,c])=>m.set(c,m.get(c)-n));
+ pl.i.forEach(([n,c])=>{m.set(c,(m.get(c)||0)+n);ch.add(c)});
+ return [...m].filter(([,n])=>n>0).map(([c,n])=>({c,n,ch:ch.has(c)}));
+}
+function drawRes(){
+ const d=DECKS[st.d],L=LOOK[st.d],pl=P[st.d][st.o],on=OPPS.find(x=>x[0]===st.o)[1],key=st.d+'|'+st.o,r=wl[key]||[0,0];
+ const li=a=>a.length?`<ul>${a.map(([n,c])=>`<li><b>${n}</b>${esc(c)}</li>`).join('')}</ul>`:'<p class="empty">No changes</p>';
+ const fl=finalList(d,pl),tot=fl.reduce((t,x)=>t+x.n,0),good=sum(pl.i)===sum(pl.o)&&tot===60;
+ $('#res').innerHTML=`<div class="card mu" style="--f:${L.f}">
+ 
+ <div class="box">
+  <div class="cols"><div class="col in"><h3>Bring in <span>${sum(pl.i)}</span></h3>${li(pl.i)}</div><div class="col out"><h3>Take out <span>${sum(pl.o)}</span></h3>${li(pl.o)}</div></div>
+  <p class="flavor">${esc(pl.n)}</p>
+  <p class="ok${good?'':' bad'}">${good?'After sideboarding the deck is exactly 60 cards.':'Check this plan: the deck comes to '+tot+' cards.'}</p>
+ </div>
+ </div>
+ <details><summary>Deck after sideboarding</summary><div class="final">${fl.map(x=>`<div${x.ch?' class="ch"':''}>${x.n} ${esc(x.c)}</div>`).join('')}</div><button class="copy" id="btn-copy">Copy list</button></details>`;
+}
+const fp=(W,H,ins,c,R)=>{const d=Math.sqrt(R*R-(ins-c)**2),a=`A${R} ${R} 0 0 0`;return `M${c+d} ${ins}H${W-c-d}${a} ${W-ins} ${c+d}V${H-c-d}${a} ${W-c-d} ${H-ins}H${c+d}${a} ${ins} ${H-c-d}V${c+d}${a} ${c+d} ${ins}Z`};
+function fitNames(){const bs=[...document.querySelectorAll('.deck .bar b')];if(!bs.length)return;const bar=bs[0].parentElement,cs=getComputedStyle(bar),avail=bar.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)-4;const m=document.createElement('span');m.style.cssText='position:absolute;visibility:hidden;white-space:nowrap;font-family:Lino,Cinzel,serif;font-size:100px;letter-spacing:.02em';document.body.appendChild(m);let w=0;bs.forEach(b=>{m.textContent=b.textContent;w=Math.max(w,m.getBoundingClientRect().width)});m.remove();if(!w||avail<=0)return;const f=Math.min(24,Math.floor(avail/w*1000)/10);document.getElementById('decks').style.setProperty('--dn',f+'px')}
+function drawFrames(){document.querySelectorAll('.deck .frame,.mt .frame').forEach(s=>{const W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.querySelector('.o').setAttribute('d',fp(W,H,1.25,0,11.25))})}
+const fro=new ResizeObserver(()=>{fitNames();drawFrames()});fro.observe(document.getElementById('decks'));fro.observe(document.getElementById('res'));
+const WISP={int:{},hov:null,t0:performance.now(),seed:{}};
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+function wSeed(k){if(WISP.seed[k])return WISP.seed[k];const r=rng([...k].reduce((a,c)=>a*31+c.charCodeAt(0),7));const o={ph:[0,1,2,3,4].map(()=>r()*6.28),p:Array.from({length:22},()=>({x:r(),y:r(),sp:6+r()*14,r:.5+r()*1.2,ph:r()*6.28}))};return WISP.seed[k]=o}
+function wPaint(c,k,v,t){const dpr=Math.min(2,devicePixelRatio||1),W=c.clientWidth,H=c.clientHeight;if(!W||!H)return;const pw=Math.round(W*dpr),ph=Math.round(H*dpr);if(c.width!==pw||c.height!==ph){c.width=pw;c.height=ph}const x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,H);if(v<=.002)return;const S=wSeed(k);x.globalCompositeOperation='lighter';x.filter='blur(1.6px)';
+ for(let i=0;i<5;i++){const cy=H*.58+(i-2)*H*.11,f=6.283/W*(.7+.25*i),vx=22+7*i,p=S.ph[i],A=H*(.09+.04*Math.sin(i*1.7))*(.8+.2*Math.sin(t*.35+p));
+  for(const [lw,a] of [[16,.022],[9,.045],[4.5,.075],[2.2,.08]]){const g=x.createLinearGradient(0,0,W,0),al=a*v;g.addColorStop(0,'rgba(216,180,106,0)');g.addColorStop(.25,`rgba(216,180,106,${al*.6})`);g.addColorStop(.5,`rgba(232,200,130,${al})`);g.addColorStop(.75,`rgba(216,180,106,${al*.6})`);g.addColorStop(1,'rgba(216,180,106,0)');x.strokeStyle=g;x.lineWidth=lw;x.beginPath();
+   for(let X=-6;X<=W+6;X+=6){const Y=cy+A*Math.sin((X-t*vx)*f+p)+A*.45*Math.sin((X-t*vx*.8)*f*1.9+p*2);X<0?x.moveTo(X,Y):x.lineTo(X,Y)}x.stroke()}}
+ x.filter='none';for(const q of S.p){const X=((q.x*W+t*q.sp)%(W+20))-10,Y=q.y*H+3*Math.sin(t*.8+q.ph),edge=Math.min(1,X/(W*.2),(W-X)/(W*.2)),a=v*Math.max(0,edge)*(.35+.3*Math.sin(t*2+q.ph));if(a<=0)continue;x.fillStyle=`rgba(240,210,140,${a})`;x.beginPath();x.arc(X,Y,q.r,0,6.283);x.fill()}
+ x.globalCompositeOperation='source-over'}
+function wTarget(k){return k===st.d?1:(k===WISP.hov?.6:0)}
+function wFrame(now){const t=RM?0:(now-WISP.t0)/1000;document.querySelectorAll('.deck').forEach(d=>{const k=d.dataset.k,c=d.querySelector('canvas.wisp');if(!c)return;const g=wTarget(k);let v=WISP.int[k]??g;v=RM?g:v+(g-v)*.08;if(Math.abs(g-v)<.004)v=g;WISP.int[k]=v;wPaint(c,k,v,t)});document.querySelectorAll('.mt canvas.wisp').forEach((c,i)=>wPaint(c,'mt'+i,1,t));if(!RM)requestAnimationFrame(wFrame)}
+document.addEventListener('pointerover',e=>{const d=e.target.closest&&e.target.closest('.deck'),k=d?d.dataset.k:null;if(k!==WISP.hov){WISP.hov=k;if(RM)wFrame(0)}});
+document.addEventListener('pointerleave',()=>{WISP.hov=null;if(RM)wFrame(0)});
+function draw(){drawDecks();drawFrames();if(RM)requestAnimationFrame(wFrame);drawRes();fitNames();drawFrames();save();const c=$('#opps'),b=$('#opp-'+st.o);if(c&&b)c.scrollLeft=b.offsetLeft-c.clientWidth/2+b.offsetWidth/2}
+const toPlan=()=>{const r=$('.card');if(!r)return;const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;r.scrollIntoView({behavior:rm?'auto':'smooth',block:'start'})};
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.classList.contains('deck')){st.d=b.dataset.k;draw()}
+ else if(b.classList.contains('opp')){st.o=b.dataset.k;draw();toPlan()}
+ else if(b.id==='btn-w'||b.id==='btn-l'){const k=st.d+'|'+st.o,r=wl[k]||[0,0];r[b.id==='btn-w'?0:1]++;wl[k]=r;draw()}
+ else if(b.id==='btn-reset'){delete wl[st.d+'|'+st.o];draw()}
+ else if(b.id==='btn-copy'){const t=finalList(DECKS[st.d],P[st.d][st.o]).map(x=>x.n+' '+x.c).join('\n');navigator.clipboard.writeText(t).then(()=>{b.textContent='Copied'},()=>{b.textContent='Could not copy'})}
+});
+if(!DECKS[st.d])st.d='mbs';if(!OPPS.some(x=>x[0]===st.o))st.o='madness';
+document.getElementById('opp-sel').addEventListener('change',e=>{st.o=e.target.value;draw();toPlan()});
+draw();
+requestAnimationFrame(wFrame);
+}
+if(document.fonts)document.fonts.ready.then(()=>{fitNames();drawFrames()});
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+</script>
+</body>
+</html>
